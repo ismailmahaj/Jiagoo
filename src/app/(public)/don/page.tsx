@@ -1,22 +1,8 @@
-import { DonForm } from "@/components/don/don-form";
-import prisma from "@/lib/prisma";
+import { redirect } from "next/navigation";
 
-export default async function DonPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ projet?: string }>;
-}) {
+type Props = { searchParams: Promise<{ projet?: string }> };
+
+export default async function LegacyDon({ searchParams }: Props) {
   const { projet } = await searchParams;
-  const projects = await prisma.project.findMany({
-    orderBy: { title: "asc" },
-    select: { id: true, title: true },
-  });
-
-  const defaultProjectId = projet && projects.some((p) => p.id === projet) ? projet : projects[0]?.id;
-
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24">
-      <DonForm projects={projects} defaultProjectId={defaultProjectId} />
-    </div>
-  );
+  redirect(projet ? `/faire-un-don?projet=${encodeURIComponent(projet)}` : "/faire-un-don");
 }

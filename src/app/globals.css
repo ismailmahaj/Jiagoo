@@ -1,43 +1,94 @@
 @import "tailwindcss";
 
 :root {
-  /* Maquette : bleu profond + or premium */
-  --fhj-navy: #001f3f;
-  --fhj-navy-mid: #0a2744;
-  --fhj-navy-deep: #001529;
-  --fhj-gold: #d4af37;
-  --fhj-gold-mid: #c5a059;
-  --fhj-gold-light: #e8c547;
-  --fhj-cream: #f5f4f0;
-  --fhj-section: #eceae4;
+  /* Identité Fondation Hassen Jiagoo — vert profond, ivoire, or doux */
+  --fhj-navy: #143f36;
+  --fhj-navy-mid: #1a5247;
+  --fhj-navy-deep: #0f2e28;
+  --fhj-ink: #202c29;
+  --fhj-gold: #c5a15a;
+  --fhj-gold-mid: #b8914a;
+  --fhj-gold-light: #d4b87a;
+  --fhj-cream: #faf7f0;
+  --fhj-section: #f3efe6;
   --fhj-white: #ffffff;
-  --fhj-muted: #94a3b8;
+  --fhj-muted: #5c6b66;
 }
 
 @theme inline {
   --color-fhj-navy: var(--fhj-navy);
   --color-fhj-navy-mid: var(--fhj-navy-mid);
   --color-fhj-navy-deep: var(--fhj-navy-deep);
+  --color-fhj-ink: var(--fhj-ink);
   --color-fhj-gold: var(--fhj-gold);
   --color-fhj-gold-mid: var(--fhj-gold-mid);
   --color-fhj-gold-light: var(--fhj-gold-light);
   --color-fhj-cream: var(--fhj-cream);
   --color-fhj-section: var(--fhj-section);
+  --color-fhj-white: var(--fhj-white);
+  --color-fhj-muted: var(--fhj-muted);
   --font-display: var(--font-playfair);
-  --font-sans: var(--font-dm-sans);
+  --font-sans: var(--font-inter);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
   background: var(--fhj-cream);
-  color: var(--fhj-navy);
-  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  color: var(--fhj-ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--fhj-gold) 35%, transparent);
-  color: var(--fhj-navy);
+  background: color-mix(in srgb, var(--fhj-gold) 40%, transparent);
+  color: var(--fhj-navy-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fhj-navy);
+  outline-offset: 3px;
+}
+
+.font-display {
+  font-family: var(--font-playfair), ui-serif, Georgia, serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only:focus,
+.focus\:not-sr-only:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: inherit;
+  margin: inherit;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
 }

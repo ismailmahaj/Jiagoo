@@ -234,3 +234,71 @@ model AdminLog {
   ip        String?
   createdAt DateTime @default(now())
 }
+
+enum InquiryStatus {
+  NEW
+  IN_REVIEW
+  CLOSED
+}
+
+/// Demandes d’accompagnement (formulaire public)
+model AidRequest {
+  id               String        @id @default(cuid())
+  requesterProfile String
+  contactFirstName String
+  contactLastName  String
+  email            String?
+  phone            String?
+  preferredContact String
+  locality         String
+  beneficiaryAge   String
+  schoolLevel      String
+  aidTypes         String[]
+  needDescription  String        @db.Text
+  privacyAccepted  Boolean
+  status           InquiryStatus @default(NEW)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model VolunteerApplication {
+  id              String        @id @default(cuid())
+  firstName       String
+  lastName        String
+  email           String
+  phone           String?
+  locality        String
+  engagementAreas String[]
+  experience      String        @db.Text
+  availability    String        @db.Text
+  motivation      String        @db.Text
+  privacyAccepted Boolean
+  status          InquiryStatus @default(NEW)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model PartnershipInquiry {
+  id               String        @id @default(cuid())
+  organization     String
+  contactName      String
+  email            String
+  partnershipTypes String[]
+  message          String        @db.Text
+  privacyAccepted  Boolean
+  status           InquiryStatus @default(NEW)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model ContactMessage {
+  id              String        @id @default(cuid())
+  name            String
+  email           String
+  subject         String?
+  message         String        @db.Text
+  privacyAccepted Boolean
+  status          InquiryStatus @default(NEW)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}

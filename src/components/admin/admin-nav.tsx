@@ -4,6 +4,7 @@ const links = [
   { href: "/admin", label: "Tableau de bord" },
   { href: "/admin/projets", label: "Projets" },
   { href: "/admin/dons", label: "Dons" },
+  { href: "/admin/demandes", label: "Demandes" },
   { href: "/admin/books", label: "Livres" },
   { href: "/admin/book-orders", label: "Commandes livres" },
   { href: "/admin/utilisateurs", label: "Utilisateurs" },

@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fondation Hassen Jiagoo — site web
 
-## Getting Started
+Site public Next.js (App Router) + TypeScript + Tailwind + Prisma/PostgreSQL.
 
-First, run the development server:
+Message central : *L’éducation ouvre des chemins. Ensemble, rendons-les accessibles.*
+
+## Installation
 
 ```bash
+cd web
+cp .env.example .env
+# renseigner DATABASE_URL et AUTH_SECRET
+npm install
+npx prisma db push
+npm run db:seed   # optionnel
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Commande | Rôle |
+|----------|------|
+| `npm run dev` | Développement |
+| `npm run build` | Build production |
+| `npm run start` | Serveur production |
+| `npm run db:push` / `db:deploy` | Appliquer le schéma Prisma |
 
-## Learn More
+## Pages publiques
 
-To learn more about Next.js, take a look at the following resources:
+- `/` Accueil
+- `/notre-fondation` Mission et valeurs
+- `/nos-actions` Programmes
+- `/demander-de-laide` Formulaire d’aide
+- `/faire-un-don` Dons (Stripe si configuré)
+- `/nous-rejoindre` Bénévoles & partenaires
+- `/contact` Contact
+- `/mentions-legales` · `/confidentialite`
+- `/livres` Librairie solidaire (module existant)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Anciennes URLs : `/a-propos` → `/notre-fondation`, `/don` → `/faire-un-don`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Formulaires
 
-## Deploy on Vercel
+Enregistrés en base (`AidRequest`, `VolunteerApplication`, `PartnershipInquiry`, `ContactMessage`).  
+Consultation : `/admin/demandes` (rôle ADMIN).  
+Notification e-mail optionnelle via Resend (`RESEND_API_KEY`, `INQUIRY_NOTIFY_EMAIL`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Paiements
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Stripe Checkout + webhook (déjà en place). Sans `STRIPE_SECRET_KEY`, `/faire-un-don` affiche l’indisponibilité sans simuler un paiement.
+
+## Docker / Railway
+
+Voir `Dockerfile`, `railway.json` et `.env.example`.
+
+## Contenu éditorial
+
+- Textes : `src/lib/site-content.ts`
+- Config (contact, légal, drapeaux) : `src/lib/site-config.ts`
+
+## Livraison
+
+Voir `LIVRAISON.md` (éléments à fournir, intégrations, vérifications).

@@ -1,31 +1,22 @@
 import Link from "next/link";
-import { Heart } from "lucide-react";
 import { auth } from "@/auth";
 import { MobileNav } from "@/components/site-mobile-nav";
 import { SiteLogo } from "@/components/site-logo";
-import { HeaderNavLinks, type NavItem } from "@/components/header-nav-links";
-
-const navItems: NavItem[] = [
-  { href: "/", label: "Accueil" },
-  { href: "/a-propos", label: "À propos" },
-  { href: "/projets", label: "Projets" },
-  { href: "/livres", label: "Livres" },
-  { href: "/don", label: "Faire un don" },
-  { href: "/actualites", label: "Actualités" },
-  { href: "/contact", label: "Contact" },
-];
+import { HeaderNavLinks } from "@/components/header-nav-links";
+import { navMain } from "@/lib/site-content";
 
 export async function SiteHeader() {
   const session = await auth();
   const isAdmin = session?.user?.role === "ADMIN";
+  const items = navMain.map((n) => ({ href: n.href, label: n.label }));
 
   return (
-    <header className="relative sticky top-0 z-50 border-b border-fhj-gold/20 bg-fhj-navy shadow-md">
+    <header className="sticky top-0 z-50 border-b border-fhj-navy/15 bg-fhj-navy/95 text-fhj-cream backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:gap-6 md:px-6 md:py-4">
-        <SiteLogo />
+        <SiteLogo variant="light" />
 
-        <nav className="hidden flex-1 justify-center lg:flex">
-          <HeaderNavLinks items={navItems} />
+        <nav className="hidden flex-1 justify-center lg:flex" aria-label="Navigation principale">
+          <HeaderNavLinks items={items} />
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -33,43 +24,26 @@ export async function SiteHeader() {
             <>
               <Link
                 href="/espace-donateur"
-                className="rounded-full border border-fhj-gold/50 px-4 py-2 text-sm font-medium text-fhj-gold transition-colors hover:border-fhj-gold hover:bg-fhj-gold/10"
+                className="text-sm font-medium text-fhj-cream/85 transition-colors hover:text-white"
               >
                 Espace donateur
               </Link>
               {isAdmin && (
-                <Link
-                  href="/admin"
-                  className="text-sm font-medium text-fhj-gold-light/90 hover:text-fhj-gold-light"
-                >
+                <Link href="/admin" className="text-sm font-medium text-fhj-gold-light hover:text-fhj-gold">
                   Admin
                 </Link>
               )}
-              <Link
-                href="/api/auth/signout?callbackUrl=/"
-                className="text-sm text-white/60 transition-colors hover:text-white"
-              >
-                Déconnexion
-              </Link>
             </>
-          ) : (
-            <Link
-              href="/connexion"
-              className="rounded-full border border-fhj-gold px-4 py-2 text-sm font-medium text-fhj-gold transition-all hover:bg-fhj-gold/10"
-            >
-              Se connecter
-            </Link>
-          )}
+          ) : null}
           <Link
-            href="/don"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-fhj-gold via-fhj-gold-mid to-fhj-gold-light px-5 py-2.5 text-sm font-semibold text-fhj-navy shadow-md transition-transform hover:scale-[1.02] hover:shadow-lg"
+            href="/faire-un-don"
+            className="inline-flex min-h-11 items-center rounded-full bg-fhj-gold px-5 py-2.5 text-sm font-semibold text-fhj-navy-deep shadow-sm transition-colors hover:bg-fhj-gold-light"
           >
-            <Heart className="h-4 w-4 fill-fhj-navy/20" strokeWidth={2} />
             Faire un don
           </Link>
         </div>
 
-        <MobileNav session={session} isAdmin={isAdmin} items={navItems} />
+        <MobileNav session={session} isAdmin={isAdmin} items={items} />
       </div>
     </header>
   );

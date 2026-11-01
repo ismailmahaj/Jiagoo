@@ -1,33 +1,48 @@
 import type { Metadata } from "next";
-import { Playfair_Display, DM_Sans } from "next/font/google";
+import { Playfair_Display, Inter } from "next/font/google";
 import { AuthSessionProvider } from "@/components/providers/session-provider";
+import { siteConfig } from "@/lib/site-config";
+import { missionSummary } from "@/lib/site-content";
 import "./globals.css";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
   weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-inter",
   weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Fondation Hassen Jiagoo",
-    template: "%s | Fondation Hassen Jiagoo",
+    default: siteConfig.name,
+    template: `%s | ${siteConfig.name}`,
   },
-  description:
-    "Fondation humanitaire pour l’île Maurice : bourses et accompagnement des étudiantes. Faites un don sécurisé.",
+  description: missionSummary,
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: siteConfig.name,
+    title: siteConfig.name,
+    description: missionSummary,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${playfair.variable} ${dmSans.variable} h-full antialiased`}>
-      <body className="min-h-full font-[family-name:var(--font-dm-sans)]">
+    <html lang="fr" className={`${playfair.variable} ${inter.variable} h-full antialiased`}>
+      <body className="min-h-full font-[family-name:var(--font-inter)] text-fhj-ink">
         <AuthSessionProvider>{children}</AuthSessionProvider>
       </body>
     </html>
