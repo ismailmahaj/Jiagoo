@@ -31,20 +31,10 @@ export default function MentionsLegalesPage() {
             <Row label="Forme juridique" value={legal.legalForm} />
             <Row label="Numéro d’entreprise (BCE)" value={legal.registrationNumber} />
             <Row label="Pays d’enregistrement" value={legal.country} />
-            <Row
-              label="Siège social"
-              value={contact.addressLines.join(", ")}
-            />
+            <Row label="Siège social" value={contact.addressLines.join(", ")} />
             <Row label="Responsable de publication" value={legal.publisher} />
             <Row label="Contact" value={`${contact.email} · ${contact.phoneInternational}`} />
-            <Row label="Hébergeur" value={legal.hostName} />
-            <Row label="Adresse de l’hébergeur" value={legal.hostAddress} />
           </dl>
-          <p className="mt-8 text-sm leading-relaxed text-fhj-ink/75">
-            {siteConfig.institutional.governanceNote} Les informations d’entreprise ci-dessus doivent être vérifiées
-            auprès de la Banque-Carrefour des Entreprises (BCE) belge. La date de constitution de l’entité ne permet
-            pas à elle seule de déduire l’ancienneté de la mission actuelle.
-          </p>
         </div>
       </Section>
     </>
