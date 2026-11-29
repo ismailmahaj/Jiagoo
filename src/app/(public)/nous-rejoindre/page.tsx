@@ -3,8 +3,6 @@ import { PartnerForm } from "@/components/forms/partner-form";
 import { VolunteerForm } from "@/components/forms/volunteer-form";
 import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
-import { StatusBanner } from "@/components/site/status-banner";
-
 export const metadata: Metadata = {
   title: "Nous rejoindre",
   description: "Devenir bénévole ou partenaire de la Fondation Hassen Jiagoo.",
@@ -48,9 +46,9 @@ export default function NousRejoindrePage() {
               <li>• Mécénat de compétences</li>
               <li>• Coopérations éducatives</li>
             </ul>
-            <div className="mt-8">
-              <StatusBanner>Aucun logo de partenaire n’est affiché tant qu’aucun partenariat validé n’est publié.</StatusBanner>
-            </div>
+            <p className="mt-8 text-sm text-fhj-muted">
+              Aucun logo de partenaire n’est affiché tant qu’aucun partenariat validé n’est publié.
+            </p>
           </div>
           <div className="rounded-2xl border border-fhj-navy/10 bg-white p-6 shadow-sm md:p-8">
             <PartnerForm />

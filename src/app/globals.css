@@ -1,18 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  /* Identité Fondation Hassen Jiagoo — vert profond, ivoire, or doux */
-  --fhj-navy: #143f36;
-  --fhj-navy-mid: #1a5247;
-  --fhj-navy-deep: #0f2e28;
-  --fhj-ink: #202c29;
-  --fhj-gold: #c5a15a;
-  --fhj-gold-mid: #b8914a;
-  --fhj-gold-light: #d4b87a;
-  --fhj-cream: #faf7f0;
-  --fhj-section: #f3efe6;
+  /* Charte issue du logo officiel — bleu marine + or */
+  --fhj-navy: #0a1f3d;
+  --fhj-navy-mid: #122a4d;
+  --fhj-navy-deep: #061428;
+  --fhj-ink: #0a1f3d;
+  --fhj-gold: #c9a227;
+  --fhj-gold-mid: #b8921f;
+  --fhj-gold-light: #dbb84a;
+  --fhj-cream: #f7f4ec;
+  --fhj-section: #efebe0;
   --fhj-white: #ffffff;
-  --fhj-muted: #5c6b66;
+  --fhj-muted: #5c6b7a;
+
+  /* Alias (composants récents) */
+  --fhj-forest: var(--fhj-navy);
+  --fhj-forest-mid: var(--fhj-navy-mid);
+  --fhj-forest-deep: var(--fhj-navy-deep);
+  --fhj-ivory: var(--fhj-cream);
+  --fhj-ivory-soft: var(--fhj-section);
 }
 
 @theme inline {
@@ -27,6 +34,11 @@
   --color-fhj-section: var(--fhj-section);
   --color-fhj-white: var(--fhj-white);
   --color-fhj-muted: var(--fhj-muted);
+  --color-fhj-forest: var(--fhj-forest);
+  --color-fhj-forest-mid: var(--fhj-forest-mid);
+  --color-fhj-forest-deep: var(--fhj-forest-deep);
+  --color-fhj-ivory: var(--fhj-ivory);
+  --color-fhj-ivory-soft: var(--fhj-ivory-soft);
   --font-display: var(--font-playfair);
   --font-sans: var(--font-inter);
 }
@@ -56,17 +68,23 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--fhj-gold) 40%, transparent);
+  background: color-mix(in srgb, var(--fhj-gold) 35%, transparent);
   color: var(--fhj-navy-deep);
 }
 
 :focus-visible {
-  outline: 2px solid var(--fhj-navy);
+  outline: 2px solid var(--fhj-gold);
   outline-offset: 3px;
 }
 
 .font-display {
-  font-family: var(--font-playfair), ui-serif, Georgia, serif;
+  font-family: var(--font-playfair), ui-serif, Georgia, "Times New Roman", serif;
+}
+
+.accent-line {
+  height: 2px;
+  width: 3rem;
+  background: var(--fhj-gold);
 }
 
 .sr-only {

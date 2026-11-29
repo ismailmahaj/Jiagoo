@@ -1,65 +1,42 @@
 # Fondation Hassen Jiagoo — site web
 
-Site public Next.js (App Router) + TypeScript + Tailwind + Prisma/PostgreSQL.
+Site public Next.js (App Router) + TypeScript + Tailwind + Prisma/PostgreSQL + PayPal + CMS admin.
 
 Message central : *L’éducation ouvre des chemins. Ensemble, rendons-les accessibles.*
 
 ## Installation
 
+Voir [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
 ```bash
 cd web
 cp .env.example .env
-# renseigner DATABASE_URL et AUTH_SECRET
 npm install
 npx prisma db push
 npm run db:seed   # optionnel
 npm run dev
 ```
 
-Ouvrir [http://localhost:3000](http://localhost:3000).
+## Documentation
 
-## Scripts
+| Document | Contenu |
+|----------|---------|
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Install / déploiement / backup |
+| [docs/GUIDE-DASHBOARD.md](docs/GUIDE-DASHBOARD.md) | Admin CMS & finance |
+| [docs/PAYPAL-ET-MESSAGERIE.md](docs/PAYPAL-ET-MESSAGERIE.md) | PayPal + DNS e-mail |
+| [docs/BILAN-TESTS.md](docs/BILAN-TESTS.md) | Checklist de validation |
+| [docs/ACCES-ET-VALIDATIONS.md](docs/ACCES-ET-VALIDATIONS.md) | Accès encore nécessaires |
 
-| Commande | Rôle |
-|----------|------|
-| `npm run dev` | Développement |
-| `npm run build` | Build production |
-| `npm run start` | Serveur production |
-| `npm run db:push` / `db:deploy` | Appliquer le schéma Prisma |
+## Pages clés
 
-## Pages publiques
+- `/faire-un-don` — dons ponctuels & mensuels PayPal (si configuré)
+- `/livres` — boutique (état vide sans erreur 500)
+- `/admin` — tableau de bord, CMS, dons, demandes (staff uniquement)
 
-- `/` Accueil
-- `/notre-fondation` Mission et valeurs
-- `/nos-actions` Programmes
-- `/demander-de-laide` Formulaire d’aide
-- `/faire-un-don` Dons (Stripe si configuré)
-- `/nous-rejoindre` Bénévoles & partenaires
-- `/contact` Contact
-- `/mentions-legales` · `/confidentialite`
-- `/livres` Librairie solidaire (module existant)
+## Identité
 
-Anciennes URLs : `/a-propos` → `/notre-fondation`, `/don` → `/faire-un-don`.
+- ASBL belge · BCE 0891.061.004 · Bruggestraat 124, 8970 Poperinge
+- Actions à l’île Maurice
+- Contact : info@fondationhassenjiagoo.com · 0492 08 28 28
 
-## Formulaires
-
-Enregistrés en base (`AidRequest`, `VolunteerApplication`, `PartnershipInquiry`, `ContactMessage`).  
-Consultation : `/admin/demandes` (rôle ADMIN).  
-Notification e-mail optionnelle via Resend (`RESEND_API_KEY`, `INQUIRY_NOTIFY_EMAIL`).
-
-## Paiements
-
-Stripe Checkout + webhook (déjà en place). Sans `STRIPE_SECRET_KEY`, `/faire-un-don` affiche l’indisponibilité sans simuler un paiement.
-
-## Docker / Railway
-
-Voir `Dockerfile`, `railway.json` et `.env.example`.
-
-## Contenu éditorial
-
-- Textes : `src/lib/site-content.ts`
-- Config (contact, légal, drapeaux) : `src/lib/site-config.ts`
-
-## Livraison
-
-Voir `LIVRAISON.md` (éléments à fournir, intégrations, vérifications).
+Ne pas activer la collecte PayPal **live** tant que le compte bénéficiaire et les tests sandbox ne sont pas validés.

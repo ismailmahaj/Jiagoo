@@ -2,18 +2,15 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
-import { StatusBanner } from "@/components/site/status-banner";
-import { siteConfig } from "@/lib/site-config";
 import { programs } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Nos actions",
-  description: "Soutien scolaire, bourses et aides matérielles, mentorat et orientation.",
+  description: "Soutien scolaire, aides liées à la scolarité, mentorat et orientation.",
 };
 
 export default function NosActionsPage() {
-  const [scolaire, bourses, mentorat] = programs;
-  const hasTestimonials = siteConfig.institutional.testimonials.length > 0;
+  const [scolaire, aides, mentorat] = programs;
 
   return (
     <>
@@ -36,21 +33,18 @@ export default function NosActionsPage() {
         </div>
       </Section>
 
-      <Section id={bourses.id} className="bg-fhj-section">
-        <h2 className="font-display text-3xl font-semibold text-fhj-navy">{bourses.title}</h2>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-fhj-ink/80">{bourses.body}</p>
+      {/* Ancre historique #bourses conservée pour les anciennes URL */}
+      <Section id={aides.id} className="bg-fhj-section scroll-mt-24">
+        <span id="bourses" className="sr-only" aria-hidden />
+        <h2 className="font-display text-3xl font-semibold text-fhj-navy">{aides.title}</h2>
+        <p className="mt-5 max-w-3xl text-base leading-relaxed text-fhj-ink/80">{aides.body}</p>
         <div className="mt-8 max-w-3xl">
           <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-fhj-navy/70">Critères d’attribution</h3>
           <p className="mt-3 text-sm leading-relaxed text-fhj-ink/80">
             Chaque demande est étudiée individuellement selon la situation du foyer, les besoins éducatifs et les
-            ressources disponibles de la fondation.
+            ressources disponibles de la fondation. Aucun seuil de revenu, montant, calendrier ou droit automatique n’est
+            publié tant que les critères officiels n’ont pas été formalisés.
           </p>
-          <div className="mt-4">
-            <StatusBanner>
-              Aucun seuil de revenu, montant, calendrier ou droit automatique n’est publié tant que les critères
-              officiels n’ont pas été validés.
-            </StatusBanner>
-          </div>
         </div>
         <div className="mt-8">
           <ButtonLink href="/demander-de-laide">Présenter ma situation</ButtonLink>
@@ -74,15 +68,6 @@ export default function NosActionsPage() {
           </ButtonLink>
         </div>
       </Section>
-
-      {!hasTestimonials && (
-        <Section className="bg-fhj-section">
-          <StatusBanner>
-            <strong className="font-semibold">Témoignages</strong> — section masquée tant qu’aucun témoignage authentique
-            et autorisé n’a été ajouté.
-          </StatusBanner>
-        </Section>
-      )}
     </>
   );
 }

@@ -164,7 +164,7 @@ export function BookCheckoutForm({ book }: { book: Book }) {
         </div>
 
         <p className="text-xs leading-relaxed text-fhj-navy/55">
-          Une partie de cette vente soutient les bourses étudiantes de la Fondation Hassen Jiagoo. Paiement sécurisé par
+          Une partie de cette vente soutient les actions éducatives de la Fondation Hassen Jiagoo. Paiement sécurisé par
           Stripe.
         </p>
 

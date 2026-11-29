@@ -4,32 +4,30 @@ import { MobileNav } from "@/components/site-mobile-nav";
 import { SiteLogo } from "@/components/site-logo";
 import { HeaderNavLinks } from "@/components/header-nav-links";
 import { navMain } from "@/lib/site-content";
+import { isStaffRole } from "@/lib/permissions";
 
 export async function SiteHeader() {
   const session = await auth();
-  const isAdmin = session?.user?.role === "ADMIN";
+  const isAdmin = isStaffRole(session?.user?.role);
   const items = navMain.map((n) => ({ href: n.href, label: n.label }));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-fhj-navy/15 bg-fhj-navy/95 text-fhj-cream backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:gap-6 md:px-6 md:py-4">
+    <header className="sticky top-0 z-50 bg-fhj-navy text-fhj-cream shadow-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:gap-6 md:px-6 md:py-3.5">
         <SiteLogo variant="light" />
 
         <nav className="hidden flex-1 justify-center lg:flex" aria-label="Navigation principale">
           <HeaderNavLinks items={items} />
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           {session ? (
             <>
-              <Link
-                href="/espace-donateur"
-                className="text-sm font-medium text-fhj-cream/85 transition-colors hover:text-white"
-              >
+              <Link href="/espace-donateur" className="text-sm font-medium text-fhj-cream/80 hover:text-fhj-gold">
                 Espace donateur
               </Link>
               {isAdmin && (
-                <Link href="/admin" className="text-sm font-medium text-fhj-gold-light hover:text-fhj-gold">
+                <Link href="/admin" className="text-sm font-medium text-fhj-gold/90 hover:text-fhj-gold">
                   Admin
                 </Link>
               )}
@@ -37,7 +35,7 @@ export async function SiteHeader() {
           ) : null}
           <Link
             href="/faire-un-don"
-            className="inline-flex min-h-11 items-center rounded-full bg-fhj-gold px-5 py-2.5 text-sm font-semibold text-fhj-navy-deep shadow-sm transition-colors hover:bg-fhj-gold-light"
+            className="inline-flex min-h-11 items-center rounded-md bg-fhj-gold px-5 py-2.5 text-sm font-semibold text-fhj-navy-deep transition-colors hover:bg-fhj-gold-light"
           >
             Faire un don
           </Link>

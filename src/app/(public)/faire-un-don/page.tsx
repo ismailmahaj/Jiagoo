@@ -1,76 +1,61 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DonForm } from "@/components/don/don-form";
+import { PaypalDonForm } from "@/components/don/paypal-don-form";
 import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
-import { StatusBanner } from "@/components/site/status-banner";
-import { siteConfig } from "@/lib/site-config";
-import prisma from "@/lib/prisma";
+import { EditPageButton } from "@/components/admin/edit-page-button";
+import { donationsAvailable, siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Faire un don",
-  description: "Soutenez les programmes éducatifs de la Fondation Hassen Jiagoo.",
+  description:
+    "L’éducation ouvre des chemins. Soutenez les actions éducatives de la Fondation Hassen Jiagoo à l’île Maurice.",
 };
 
-type Props = { searchParams: Promise<{ projet?: string }> };
-
-export default async function FaireUnDonPage({ searchParams }: Props) {
-  const { projet } = await searchParams;
-  const stripeOk = siteConfig.donations.stripeConfigured;
+export default function FaireUnDonPage() {
+  const paypalOk = siteConfig.donations.paypalConfigured;
+  const available = donationsAvailable();
   const reports = siteConfig.institutional.reports;
-
-  const projects = stripeOk
-    ? await prisma.project.findMany({
-        where: { status: { in: ["EN_COURS", "FINANCE"] } },
-        orderBy: { title: "asc" },
-        select: { id: true, title: true },
-      })
-    : [];
 
   return (
     <>
-      <PageHero title="Votre soutien aide à rendre l’éducation plus accessible.">
-        Les dons contribuent aux programmes éducatifs de la fondation et à leur mise en œuvre. Nous n’affirmons pas que
-        100&nbsp;% des dons vont directement aux bénéficiaires sans justification documentée.
+      <EditPageButton slug="faire-un-don" />
+      <PageHero title="L’éducation ouvre des chemins. Votre don aide à les rendre accessibles.">
+        La Fondation Hassen Jiagoo accompagne des jeunes en situation de précarité à l’île Maurice grâce au soutien
+        scolaire et à l’accompagnement éducatif. Votre soutien contribue à poursuivre ces actions dans la durée.
       </PageHero>
 
       <Section className="bg-fhj-cream">
         <div className="mx-auto max-w-xl">
-          {!stripeOk ? (
+          {!available ? (
             <div className="space-y-4 rounded-2xl border border-fhj-navy/10 bg-white p-8 shadow-sm">
-              <StatusBanner>
+              <p className="text-sm leading-relaxed text-fhj-ink/85">
                 <strong className="font-semibold">Collecte temporairement indisponible.</strong> Aucun compte de paiement
-                n’est configuré pour cet environnement. La fondation activera le module dès qu’un prestataire compatible
-                (compte bancaire, devises, pays d’enregistrement) sera validé. Aucune carte bancaire n’est collectée sur
-                ce site.
-              </StatusBanner>
+                (PayPal) n’est configuré pour cet environnement. La fondation activera la collecte dès que le compte
+                bénéficiaire et les tests nécessaires seront validés. Aucune carte bancaire n’est collectée sur ce site.
+              </p>
               <p className="text-sm text-fhj-ink/75">
                 Vous pouvez nous écrire via la{" "}
                 <Link href="/contact" className="font-medium text-fhj-navy underline-offset-2 hover:underline">
                   page contact
-                </Link>{" "}
-                pour toute question sur le soutien financier.
+                </Link>
+                .
               </p>
             </div>
-          ) : projects.length === 0 ? (
-            <StatusBanner>
-              Le paiement est configuré, mais aucun projet ouvert n’est disponible pour recevoir un don. Contactez
-              l’administration.
-            </StatusBanner>
+          ) : paypalOk ? (
+            <PaypalDonForm
+              suggestedOnce={[...siteConfig.donations.suggestedOnce]}
+              suggestedMonthly={[...siteConfig.donations.suggestedMonthly]}
+              monthlyEnabled={siteConfig.donations.monthlyEnabled}
+              monthlyCustomEnabled={siteConfig.donations.monthlyCustomEnabled}
+              currencyLabel={siteConfig.donations.currencyLabel}
+              sandbox={siteConfig.donations.paypalMode === "sandbox"}
+            />
           ) : (
-            <div className="space-y-4">
-              {process.env.STRIPE_SECRET_KEY?.startsWith("sk_test") && (
-                <StatusBanner>
-                  <strong className="font-semibold">Mode test Stripe.</strong> Les paiements ne sont pas réels.
-                </StatusBanner>
-              )}
-              {!siteConfig.donations.monthlyEnabled && (
-                <p className="text-sm text-fhj-muted">
-                  Les dons mensuels seront proposés uniquement lorsque le prestataire et la configuration le permettront.
-                  Pour l’instant : don ponctuel.
-                </p>
-              )}
-              <DonForm projects={projects} defaultProjectId={projet} />
+            <div className="rounded-2xl border border-fhj-navy/10 bg-white p-8 text-sm text-fhj-ink/80 shadow-sm">
+              Un prestataire de paiement alternatif est détecté, mais le parcours public privilégie désormais PayPal.
+              Configurez <code className="text-xs">PAYPAL_CLIENT_ID</code> et{" "}
+              <code className="text-xs">PAYPAL_CLIENT_SECRET</code> pour activer les dons.
             </div>
           )}
         </div>
@@ -78,29 +63,28 @@ export default async function FaireUnDonPage({ searchParams }: Props) {
 
       <Section className="bg-fhj-section">
         <h2 className="font-display text-2xl font-semibold text-fhj-navy">Transparence</h2>
-        <p className="mt-3 max-w-2xl text-sm text-fhj-ink/75">
-          Emplacements réservés aux rapports d’activité, rapports financiers et présentation de l’utilisation des
-          ressources — uniquement des documents validés.
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-fhj-ink/80">
+          Nous n’affirmons pas que 100&nbsp;% des dons vont directement aux bénéficiaires sans justification
+          documentée. Aucun avantage fiscal n’est promis ici. Les frais du prestataire de paiement peuvent s’appliquer.
         </p>
-        {reports.length === 0 ? (
-          <div className="mt-6">
-            <StatusBanner>Aucun rapport public n’est encore disponible.</StatusBanner>
-          </div>
-        ) : (
-          <ul className="mt-6 space-y-2">
+        {reports.length > 0 ? (
+          <ul className="mt-6 space-y-2 text-sm">
             {reports.map((r) => (
               <li key={r.href}>
-                <a href={r.href} className="text-sm font-medium text-fhj-navy underline-offset-2 hover:underline">
+                <a href={r.href} className="font-medium text-fhj-navy underline-offset-2 hover:underline">
                   {r.title}
                   {r.year ? ` (${r.year})` : ""}
                 </a>
               </li>
             ))}
           </ul>
+        ) : (
+          <p className="mt-4 text-sm text-fhj-muted">Aucun rapport public n’est encore disponible.</p>
         )}
-        <p className="mt-8 max-w-2xl text-sm text-fhj-ink/70">
-          Aucune déduction fiscale ni reçu fiscal n’est promis sans confirmation de l’éligibilité juridique de la
-          fondation.
+        <p className="mt-8 text-sm">
+          <Link href="/livres" className="font-medium text-fhj-navy underline-offset-2 hover:underline">
+            Soutenir autrement via la boutique
+          </Link>
         </p>
       </Section>
     </>

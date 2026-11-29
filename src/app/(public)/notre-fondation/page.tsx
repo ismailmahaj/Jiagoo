@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
-import { StatusBanner } from "@/components/site/status-banner";
 import { siteConfig } from "@/lib/site-config";
 import { foundationHistory, values } from "@/lib/site-content";
 
@@ -11,12 +10,12 @@ export const metadata: Metadata = {
 };
 
 export default function NotreFondationPage() {
-  const { institutional } = siteConfig;
+  const { institutional, legal, contact } = siteConfig;
 
   return (
     <>
       <PageHero eyebrow="À propos" title="Notre fondation">
-        Une action éducative ancrée à Maurice, portée par l’écoute et la proximité.
+        Une action éducative ancrée à Maurice, portée par une ASBL belge.
       </PageHero>
 
       <Section className="bg-fhj-cream">
@@ -62,36 +61,68 @@ export default function NotreFondationPage() {
       </Section>
 
       <Section className="bg-fhj-section">
-        <h2 className="font-display text-2xl font-semibold text-fhj-navy">Gouvernance et documents</h2>
-        <p className="mt-3 max-w-2xl text-sm text-fhj-ink/75">
-          Les sections suivantes seront publiées uniquement lorsque leurs contenus auront été validés par la fondation.
+        <h2 className="font-display text-2xl font-semibold text-fhj-navy">Identité institutionnelle</h2>
+        {institutional.governanceNote && (
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-fhj-ink/80">{institutional.governanceNote}</p>
+        )}
+        <dl className="mt-8 max-w-xl space-y-3 text-sm">
+          <div>
+            <dt className="font-medium text-fhj-navy">Forme juridique</dt>
+            <dd className="text-fhj-ink/80">{legal.legalForm} — {legal.entityName}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-fhj-navy">Numéro d’entreprise (BCE)</dt>
+            <dd className="text-fhj-ink/80">{legal.registrationNumber}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-fhj-navy">Siège</dt>
+            <dd className="text-fhj-ink/80">{contact.addressLines.join(", ")}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-fhj-navy">Zone d’action</dt>
+            <dd className="text-fhj-ink/80">{contact.actionArea}</dd>
+          </div>
+        </dl>
+        <p className="mt-6 max-w-2xl text-xs text-fhj-muted">
+          Vérifiez les données BCE sur le site officiel belge. La date de constitution de l’entité ne permet pas à
+          elle seule de déduire l’ancienneté de la mission actuelle.
         </p>
-        <div className="mt-8 space-y-4">
-          {!institutional.presidencyMessage && (
-            <StatusBanner>
-              <strong className="font-semibold">Mot de la présidence</strong> — contenu non publié. Aucune biographie ni
-              date de création inventée.
-            </StatusBanner>
-          )}
-          {institutional.leadership.length === 0 && (
-            <StatusBanner>
-              <strong className="font-semibold">Équipe dirigeante</strong> — liste non publiée tant que les noms et rôles
-              ne sont pas validés.
-            </StatusBanner>
-          )}
-          {!institutional.governanceNote && (
-            <StatusBanner>
-              <strong className="font-semibold">Gouvernance</strong> — description institutionnelle en attente de
-              validation. Aucun statut juridique inventé.
-            </StatusBanner>
-          )}
-          {institutional.documents.length === 0 && (
-            <StatusBanner>
-              <strong className="font-semibold">Documents institutionnels</strong> — aucun document disponible pour le
-              moment.
-            </StatusBanner>
-          )}
-        </div>
+
+        {institutional.presidencyMessage && (
+          <div className="mt-10 max-w-3xl">
+            <h3 className="font-display text-xl font-semibold text-fhj-navy">Mot de la présidence</h3>
+            <p className="mt-3 text-sm leading-relaxed text-fhj-ink/80">{institutional.presidencyMessage}</p>
+          </div>
+        )}
+
+        {institutional.leadership.length > 0 && (
+          <div className="mt-10">
+            <h3 className="font-display text-xl font-semibold text-fhj-navy">Équipe et gouvernance</h3>
+            <ul className="mt-4 space-y-2 text-sm">
+              {institutional.leadership.map((m) => (
+                <li key={`${m.name}-${m.role}`}>
+                  <span className="font-medium text-fhj-navy">{m.name}</span>
+                  <span className="text-fhj-ink/70"> — {m.role}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {institutional.documents.length > 0 && (
+          <div className="mt-10">
+            <h3 className="font-display text-xl font-semibold text-fhj-navy">Documents publics</h3>
+            <ul className="mt-4 space-y-2 text-sm">
+              {institutional.documents.map((d) => (
+                <li key={d.href}>
+                  <a href={d.href} className="font-medium text-fhj-navy underline-offset-2 hover:underline">
+                    {d.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Section>
     </>
   );

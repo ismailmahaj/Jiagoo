@@ -1,19 +1,34 @@
+import Image from "next/image";
 import Link from "next/link";
 
-/** Signature typographique — pas de sceau inventé. */
 export function SiteLogo({ variant = "light" }: { variant?: "light" | "dark" }) {
   const onDark = variant === "light";
+
   return (
-    <Link href="/" className="group inline-flex min-w-0 flex-col focus-visible:outline-offset-4">
-      <span
-        className={`font-display text-lg font-semibold leading-tight tracking-tight transition-opacity group-hover:opacity-90 md:text-xl ${
-          onDark ? "text-fhj-cream" : "text-fhj-navy"
-        }`}
-      >
-        Fondation Hassen Jiagoo
-      </span>
-      <span className={`mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] md:text-[11px] ${onDark ? "text-fhj-gold-light/90" : "text-fhj-gold-mid"}`}>
-        Éducation & solidarité
+    <Link href="/" className="group inline-flex items-center gap-3 focus-visible:outline-offset-4">
+      <Image
+        src="/logo-fondation-hassen-jiagoo.jpg"
+        alt="Logo Fondation Hassen Jiagoo"
+        width={48}
+        height={48}
+        className="h-11 w-11 rounded-sm object-cover object-center shadow-sm ring-1 ring-fhj-gold/30 md:h-12 md:w-12"
+        priority
+      />
+      <span className="hidden min-w-0 flex-col sm:inline-flex">
+        <span
+          className={`font-display text-sm font-semibold uppercase leading-tight tracking-[0.04em] md:text-base ${
+            onDark ? "text-fhj-gold" : "text-fhj-navy"
+          }`}
+        >
+          Fondation
+        </span>
+        <span
+          className={`font-display text-sm font-semibold uppercase leading-tight tracking-[0.04em] md:text-base ${
+            onDark ? "text-fhj-gold-light" : "text-fhj-navy"
+          }`}
+        >
+          Hassen Jiagoo
+        </span>
       </span>
     </Link>
   );

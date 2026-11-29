@@ -78,7 +78,7 @@ export default async function LivreDetailPage({ params }: Props) {
               )}
             </ul>
             <p className="mt-6 rounded-xl border border-fhj-gold/25 bg-fhj-gold/10 px-4 py-3 text-sm text-fhj-navy/85">
-              Une partie de cette vente soutient les bourses étudiantes de la Fondation Hassen Jiagoo.
+              Une partie de cette vente soutient les actions éducatives de la Fondation Hassen Jiagoo.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               {!isFree && (

@@ -12,6 +12,10 @@ datasource db {
 enum Role {
   USER
   ADMIN
+  OWNER
+  EDITOR
+  MANAGER
+  FINANCE
 }
 
 enum ProjectStatus {
@@ -299,6 +303,232 @@ model ContactMessage {
   message         String        @db.Text
   privacyAccepted Boolean
   status          InquiryStatus @default(NEW)
+  internalNotes   String?       @db.Text
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
+}
+
+// ——— CMS ———
+
+enum CmsPageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaVisibility {
+  PUBLIC
+  CONFIDENTIAL
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+model CmsPage {
+  id              String        @id @default(cuid())
+  slug            String
+  locale          String        @default("fr")
+  title           String
+  metaTitle       String?
+  metaDescription String?
+  status          CmsPageStatus @default(DRAFT)
+  publishedAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  blocks          CmsBlock[]
+  revisions       CmsRevision[]
+
+  @@unique([slug, locale])
+}
+
+model CmsBlock {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      CmsPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type      String
+  sortOrder Int      @default(0)
+  visible   Boolean  @default(true)
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId, sortOrder])
+}
+
+model CmsRevision {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      CmsPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  snapshot  Json
+  label     String?
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  @@index([pageId, createdAt])
+}
+
+model MediaAsset {
+  id              String          @id @default(cuid())
+  filename        String
+  mimeType        String
+  sizeBytes       Int
+  url             String
+  alt             String?
+  title           String?
+  visibility      MediaVisibility @default(PUBLIC)
+  rightsNote      String?         @db.Text
+  publicationOk   Boolean         @default(false)
+  uploadedBy      String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([visibility, createdAt])
+}
+
+// ——— PayPal dons ———
+
+enum PaypalEnvironment {
+  SANDBOX
+  LIVE
+}
+
+enum DonationKind {
+  ONE_TIME
+  MONTHLY
+}
+
+enum PaypalDonationStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+  CANCELLED
+  FAILED
+  REFUNDED
+}
+
+enum PaypalSubscriptionStatus {
+  APPROVAL_PENDING
+  APPROVED
+  ACTIVE
+  SUSPENDED
+  CANCELLED
+  EXPIRED
+  PAYMENT_FAILED
+}
+
+model PaypalDonation {
+  id                 String               @id @default(cuid())
+  kind               DonationKind         @default(ONE_TIME)
+  environment        PaypalEnvironment
+  amountCents        Int
+  currency           String               @default("EUR")
+  status             PaypalDonationStatus @default(PENDING)
+  paypalOrderId      String?              @unique
+  paypalCaptureId    String?              @unique
+  paypalPayerId      String?
+  payerEmail         String?
+  payerName          String?
+  feeCents           Int?
+  netCents           Int?
+  projectId          String?
+  userId             String?
+  idempotencyKey     String?              @unique
+  rawCapture         Json?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  completedAt        DateTime?
+
+  @@index([environment, status, createdAt])
+  @@index([kind, status])
+}
+
+model PaypalPlan {
+  id              String            @id @default(cuid())
+  environment     PaypalEnvironment
+  amountCents     Int
+  currency        String            @default("EUR")
+  paypalProductId String
+  paypalPlanId    String            @unique
+  active          Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([environment, amountCents, currency])
+  subscriptions   PaypalSubscription[]
+}
+
+model PaypalSubscription {
+  id                      String                    @id @default(cuid())
+  environment             PaypalEnvironment
+  status                  PaypalSubscriptionStatus  @default(APPROVAL_PENDING)
+  amountCents             Int
+  currency                String                    @default("EUR")
+  planId                  String?
+  plan                    PaypalPlan?               @relation(fields: [planId], references: [id], onDelete: SetNull)
+  paypalSubscriptionId    String?                   @unique
+  paypalPlanId            String?
+  payerEmail              String?
+  payerName               String?
+  userId                  String?
+  cancelTokenHash         String?                   @unique
+  cancelTokenExpiresAt    DateTime?
+  approvedAt              DateTime?
+  activatedAt             DateTime?
+  cancelledAt             DateTime?
+  lastPaymentAt           DateTime?
+  lastPaymentCents        Int?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+  payments                PaypalSubscriptionPayment[]
+
+  @@index([environment, status])
+}
+
+model PaypalSubscriptionPayment {
+  id               String               @id @default(cuid())
+  subscriptionId   String
+  subscription     PaypalSubscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  environment      PaypalEnvironment
+  amountCents      Int
+  currency         String               @default("EUR")
+  status           PaypalDonationStatus @default(COMPLETED)
+  paypalSaleId     String?              @unique
+  paypalCaptureId  String?              @unique
+  feeCents         Int?
+  netCents         Int?
+  paidAt           DateTime?
+  rawPayload       Json?
+  createdAt        DateTime             @default(now())
+
+  @@index([subscriptionId, paidAt])
+  @@index([environment, status])
+}
+
+model PaypalWebhookEvent {
+  id              String            @id @default(cuid())
+  environment     PaypalEnvironment
+  eventId         String            @unique
+  eventType       String
+  resourceId      String?
+  processed       Boolean           @default(false)
+  processingError String?           @db.Text
+  payload         Json
+  receivedAt      DateTime          @default(now())
+  processedAt     DateTime?
+
+  @@index([processed, receivedAt])
+}
+
+model ServiceHealth {
+  id        String   @id @default(cuid())
+  service   String   @unique
+  status    String
+  detail    String?  @db.Text
+  checkedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

@@ -41,7 +41,7 @@ export function MobileNav({
     <div className="flex items-center gap-2 lg:hidden">
       <Link
         href="/faire-un-don"
-        className="inline-flex min-h-10 items-center rounded-full bg-fhj-gold px-3 py-2 text-xs font-semibold text-fhj-navy-deep"
+        className="inline-flex min-h-10 items-center rounded-md bg-fhj-gold px-3 py-2 text-xs font-semibold text-fhj-navy-deep"
       >
         Faire un don
       </Link>
@@ -50,7 +50,7 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-        className="rounded-lg border border-fhj-cream/30 p-2 text-fhj-cream"
+        className="rounded-md border border-fhj-gold/40 p-2 text-fhj-gold"
         onClick={() => setOpen((o) => !o)}
       >
         {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
@@ -58,7 +58,7 @@ export function MobileNav({
       {open && (
         <div
           id={panelId}
-          className="absolute left-0 right-0 top-full z-50 max-h-[min(85vh,calc(100dvh-4rem))] overflow-y-auto border-b border-fhj-navy/20 bg-fhj-navy-deep px-4 py-4 shadow-xl"
+          className="absolute left-0 right-0 top-full z-50 max-h-[min(85vh,calc(100dvh-4rem))] overflow-y-auto border-b border-fhj-gold/20 bg-fhj-navy-deep px-4 py-4 shadow-xl"
           role="dialog"
           aria-modal="true"
           aria-label="Menu de navigation"
@@ -70,8 +70,8 @@ export function MobileNav({
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className={`block rounded-lg px-3 py-3 text-sm font-medium ${
-                      active ? "bg-fhj-cream/10 text-fhj-gold-light" : "text-fhj-cream/90 hover:bg-white/5"
+                    className={`block rounded-md px-3 py-3 text-sm font-medium ${
+                      active ? "bg-fhj-gold/15 text-fhj-gold" : "text-fhj-cream/90 hover:bg-white/5"
                     }`}
                   >
                     {l.label}
@@ -79,27 +79,40 @@ export function MobileNav({
                 </li>
               );
             })}
+            <li>
+              <Link
+                href="/livres"
+                className={`block rounded-md px-3 py-3 text-sm font-medium ${
+                  pathname.startsWith("/livres") ? "bg-fhj-gold/15 text-fhj-gold" : "text-fhj-cream/90 hover:bg-white/5"
+                }`}
+              >
+                Notre boutique
+              </Link>
+            </li>
           </ul>
-          <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
-            <Link href="/contact" className="block rounded-lg px-3 py-3 text-sm text-fhj-cream/85 hover:bg-white/5">
+          <div className="mt-4 space-y-1 border-t border-white/10 pt-4">
+            <Link href="/contact" className="block rounded-md px-3 py-3 text-sm text-fhj-cream/85 hover:bg-white/5">
               Contact
             </Link>
             {session ? (
               <>
-                <Link href="/espace-donateur" className="block rounded-lg px-3 py-3 text-sm text-fhj-gold-light">
+                <Link href="/espace-donateur" className="block rounded-md px-3 py-3 text-sm text-fhj-gold">
                   Espace donateur
                 </Link>
                 {isAdmin && (
-                  <Link href="/admin" className="block rounded-lg px-3 py-3 text-sm text-fhj-gold-light">
+                  <Link href="/admin" className="block rounded-md px-3 py-3 text-sm text-fhj-gold">
                     Admin
                   </Link>
                 )}
-                <Link href="/api/auth/signout?callbackUrl=/" className="block rounded-lg px-3 py-3 text-sm text-white/60">
+                <Link href="/api/auth/signout?callbackUrl=/" className="block rounded-md px-3 py-3 text-sm text-white/60">
                   Déconnexion
                 </Link>
               </>
             ) : (
-              <Link href="/connexion" className="block rounded-lg border border-fhj-cream/30 px-3 py-3 text-center text-sm text-fhj-cream">
+              <Link
+                href="/connexion"
+                className="mt-1 block rounded-md border border-fhj-gold/40 px-3 py-3 text-center text-sm font-medium text-fhj-gold"
+              >
                 Se connecter
               </Link>
             )}

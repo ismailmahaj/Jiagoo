@@ -46,7 +46,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        session.user.role = token.role as "USER" | "ADMIN";
+        session.user.role = token.role as import("@/lib/permissions").AppRole;
         session.user.firstName = token.firstName as string;
         session.user.lastName = token.lastName as string;
       }

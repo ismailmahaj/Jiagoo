@@ -35,10 +35,10 @@ export const programs = [
     ],
   },
   {
-    id: "bourses",
-    title: "Bourses d’études et aides matérielles",
+    id: "aides-scolaires",
+    title: "Aides liées à la scolarité",
     shortTitle: "Lever les obstacles matériels",
-    short: "Bourses et aides liées à la scolarité.",
+    short: "Aides liées à la scolarité.",
     body: "Une aide destinée à lever les freins financiers à la scolarisation, notamment par la prise en charge de frais de scolarité, de fournitures ou de matériel, selon les dispositifs disponibles.",
   },
   {
@@ -67,6 +67,7 @@ export const navMain = [
   { href: "/notre-fondation", label: "Notre fondation" },
   { href: "/nos-actions", label: "Nos actions" },
   { href: "/demander-de-laide", label: "Demander de l’aide" },
+  { href: "/faire-un-don", label: "Faire un don" },
   { href: "/nous-rejoindre", label: "Nous rejoindre" },
 ] as const;
 

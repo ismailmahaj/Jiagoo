@@ -6,7 +6,7 @@ import { CheckboxField, Field, inputClass } from "@/components/forms/field";
 
 const AID_OPTIONS = [
   { value: "soutien_scolaire", label: "Soutien scolaire" },
-  { value: "bourses", label: "Bourses / aides matérielles" },
+  { value: "aides_scolaires", label: "Aides liées à la scolarité" },
   { value: "mentorat", label: "Mentorat et orientation" },
   { value: "autre", label: "Autre (préciser dans la description)" },
 ];
