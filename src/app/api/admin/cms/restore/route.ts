@@ -17,16 +17,12 @@ export async function POST(req: Request) {
   }
 
   const parsed = bodySchema.safeParse(await req.json());
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Données invalides" }, { status: 400 });
-  }
+  if (!parsed.success) return NextResponse.json({ error: "Données invalides" }, { status: 400 });
 
   const revision = await prisma.cmsRevision.findFirst({
     where: { id: parsed.data.revisionId, pageId: parsed.data.pageId },
   });
-  if (!revision) {
-    return NextResponse.json({ error: "Révision introuvable" }, { status: 404 });
-  }
+  if (!revision) return NextResponse.json({ error: "Révision introuvable" }, { status: 404 });
 
   await savePageRevision(parsed.data.pageId, "Avant restauration", session?.user?.id);
 
@@ -35,6 +31,8 @@ export async function POST(req: Request) {
     metaTitle?: string | null;
     metaDescription?: string | null;
     status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+    isHomepage?: boolean;
+    publishedSnapshot?: object;
     blocks?: { type: string; sortOrder: number; visible: boolean; content: object }[];
   };
 
@@ -45,6 +43,8 @@ export async function POST(req: Request) {
       metaTitle: snap.metaTitle ?? undefined,
       metaDescription: snap.metaDescription ?? undefined,
       status: snap.status || "DRAFT",
+      isHomepage: snap.isHomepage ?? undefined,
+      publishedSnapshot: snap.publishedSnapshot ?? undefined,
     },
   });
 

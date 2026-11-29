@@ -3,7 +3,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { canEditContent } from "@/lib/permissions";
-import { sanitizeRichText, savePageRevision } from "@/lib/cms";
+import { publishPage, savePageRevision, scrubBlockContent } from "@/lib/cms";
 
 const blockSchema = z.object({
   id: z.string().optional(),
@@ -13,25 +13,88 @@ const blockSchema = z.object({
   content: z.record(z.string(), z.unknown()),
 });
 
-const bodySchema = z.object({
+const putSchema = z.object({
   pageId: z.string(),
+  slug: z.string().min(1).optional(),
   title: z.string().min(1),
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
-  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+  isHomepage: z.boolean().optional(),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(),
   publish: z.boolean().optional(),
   blocks: z.array(blockSchema),
 });
 
-function scrubContent(content: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...content };
-  for (const key of ["body", "subtitle", "title", "quote", "supportNote", "description"]) {
-    if (typeof out[key] === "string") {
-      out[key] = sanitizeRichText(out[key] as string);
-    }
+const createSchema = z.object({
+  title: z.string().min(1),
+  slug: z.string().min(1),
+  locale: z.string().default("fr"),
+  duplicateFromId: z.string().optional(),
+});
+
+export async function POST(req: Request) {
+  const session = await auth();
+  if (!canEditContent(session?.user?.role)) {
+    return NextResponse.json({ error: "Interdit" }, { status: 403 });
   }
-  if (typeof out.alt === "string") out.alt = sanitizeRichText(out.alt as string);
-  return out;
+
+  const parsed = createSchema.safeParse(await req.json());
+  if (!parsed.success) return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+
+  const slug = parsed.data.slug.replace(/^\/+/, "").replace(/\s+/g, "-");
+  const exists = await prisma.cmsPage.findFirst({ where: { slug, locale: parsed.data.locale } });
+  if (exists) return NextResponse.json({ error: "Cette URL existe déjà." }, { status: 409 });
+
+  if (parsed.data.duplicateFromId) {
+    const source = await prisma.cmsPage.findUnique({
+      where: { id: parsed.data.duplicateFromId },
+      include: { blocks: { orderBy: { sortOrder: "asc" } } },
+    });
+    if (!source) return NextResponse.json({ error: "Page source introuvable" }, { status: 404 });
+    const page = await prisma.cmsPage.create({
+      data: {
+        slug,
+        locale: parsed.data.locale,
+        title: parsed.data.title,
+        metaTitle: source.metaTitle,
+        metaDescription: source.metaDescription,
+        status: "DRAFT",
+        blocks: {
+          create: source.blocks.map((b) => ({
+            type: b.type,
+            sortOrder: b.sortOrder,
+            visible: b.visible,
+            content: b.content as object,
+          })),
+        },
+      },
+    });
+    await prisma.adminLog.create({
+      data: { userId: session?.user?.id, action: "cms.duplicate", details: `from=${source.id}; to=${page.id}` },
+    });
+    return NextResponse.json({ ok: true, pageId: page.id, slug: page.slug });
+  }
+
+  const page = await prisma.cmsPage.create({
+    data: {
+      slug,
+      locale: parsed.data.locale,
+      title: parsed.data.title,
+      status: "DRAFT",
+      blocks: {
+        create: [
+          {
+            type: "hero",
+            sortOrder: 0,
+            visible: true,
+            content: { title: parsed.data.title, subtitle: "", primaryLabel: "", primaryHref: "" },
+          },
+        ],
+      },
+    },
+  });
+
+  return NextResponse.json({ ok: true, pageId: page.id, slug: page.slug });
 }
 
 export async function PUT(req: Request) {
@@ -47,24 +110,44 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "JSON invalide" }, { status: 400 });
   }
 
-  const parsed = bodySchema.safeParse(json);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+  const parsed = putSchema.safeParse(json);
+  if (!parsed.success) return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+
+  const { pageId, title, metaTitle, metaDescription, blocks, publish, isHomepage } = parsed.data;
+  const page = await prisma.cmsPage.findUnique({ where: { id: pageId } });
+  if (!page) return NextResponse.json({ error: "Page introuvable" }, { status: 404 });
+
+  let slug = parsed.data.slug?.replace(/^\/+/, "").replace(/\s+/g, "-") || page.slug;
+  if (slug !== page.slug) {
+    const clash = await prisma.cmsPage.findFirst({ where: { slug, locale: page.locale, NOT: { id: pageId } } });
+    if (clash) return NextResponse.json({ error: "URL déjà utilisée" }, { status: 409 });
+    if (page.status === "PUBLISHED") {
+      await prisma.cmsRedirect.upsert({
+        where: { fromPath: `/${page.slug}` },
+        create: { fromPath: `/${page.slug}`, toPath: `/${slug}`, permanent: true },
+        update: { toPath: `/${slug}`, permanent: true },
+      });
+    }
   }
 
-  const { pageId, title, metaTitle, metaDescription, blocks, publish } = parsed.data;
-  const status = publish ? "PUBLISHED" : parsed.data.status;
+  await savePageRevision(pageId, publish ? "Avant publication" : "Avant brouillon", session?.user?.id);
 
-  await savePageRevision(pageId, status === "PUBLISHED" ? "Avant publication" : "Avant brouillon", session?.user?.id);
+  if (isHomepage) {
+    await prisma.cmsPage.updateMany({
+      where: { locale: page.locale, NOT: { id: pageId } },
+      data: { isHomepage: false },
+    });
+  }
 
   await prisma.cmsPage.update({
     where: { id: pageId },
     data: {
       title,
+      slug,
       metaTitle: metaTitle || null,
       metaDescription: metaDescription || null,
-      status,
-      publishedAt: status === "PUBLISHED" ? new Date() : undefined,
+      isHomepage: !!isHomepage,
+      status: publish ? "PUBLISHED" : "DRAFT",
     },
   });
 
@@ -75,17 +158,21 @@ export async function PUT(req: Request) {
       type: b.type,
       sortOrder: b.sortOrder,
       visible: b.visible,
-      content: scrubContent(b.content) as object,
+      content: scrubBlockContent(b.type, b.content) as object,
     })),
   });
+
+  if (publish) {
+    await publishPage(pageId, session?.user?.id);
+  }
 
   await prisma.adminLog.create({
     data: {
       userId: session?.user?.id,
-      action: status === "PUBLISHED" ? "cms.publish" : "cms.draft",
-      details: `pageId=${pageId}`,
+      action: publish ? "cms.publish" : "cms.draft",
+      details: `pageId=${pageId}; slug=${slug}`,
     },
   });
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, pageId, slug });
 }

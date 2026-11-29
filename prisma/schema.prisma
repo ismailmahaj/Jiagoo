@@ -330,20 +330,51 @@ model SiteSetting {
 }
 
 model CmsPage {
-  id              String        @id @default(cuid())
-  slug            String
-  locale          String        @default("fr")
-  title           String
-  metaTitle       String?
-  metaDescription String?
-  status          CmsPageStatus @default(DRAFT)
-  publishedAt     DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  blocks          CmsBlock[]
-  revisions       CmsRevision[]
+  id                 String        @id @default(cuid())
+  slug               String
+  locale             String        @default("fr")
+  title              String
+  metaTitle          String?
+  metaDescription    String?
+  status             CmsPageStatus @default(DRAFT)
+  isHomepage         Boolean       @default(false)
+  /// Dernière version publiée (lue par le site public)
+  publishedSnapshot  Json?
+  publishedAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  blocks             CmsBlock[]
+  revisions          CmsRevision[]
 
   @@unique([slug, locale])
+  @@index([isHomepage, locale])
+}
+
+model CmsRedirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique
+  toPath    String
+  permanent Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Collections structurées (actualités, équipe, FAQ, etc.)
+model CmsEntry {
+  id          String        @id @default(cuid())
+  collection  String
+  slug        String?
+  locale      String        @default("fr")
+  title       String
+  status      CmsPageStatus @default(DRAFT)
+  sortOrder   Int           @default(0)
+  data        Json
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([collection, slug, locale])
+  @@index([collection, status, sortOrder])
 }
 
 model CmsBlock {

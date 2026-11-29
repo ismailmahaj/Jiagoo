@@ -3,13 +3,14 @@ import { auth } from "@/auth";
 import { MobileNav } from "@/components/site-mobile-nav";
 import { SiteLogo } from "@/components/site-logo";
 import { HeaderNavLinks } from "@/components/header-nav-links";
-import { navMain } from "@/lib/site-content";
+import { getNavFromCms } from "@/lib/cms";
 import { isStaffRole } from "@/lib/permissions";
 
 export async function SiteHeader() {
   const session = await auth();
   const isAdmin = isStaffRole(session?.user?.role);
-  const items = navMain.map((n) => ({ href: n.href, label: n.label }));
+  const nav = await getNavFromCms();
+  const items = nav.items.map((n) => ({ href: n.href, label: n.label }));
 
   return (
     <header className="sticky top-0 z-50 bg-fhj-navy text-fhj-cream shadow-md">

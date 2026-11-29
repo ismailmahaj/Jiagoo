@@ -1,32 +1,29 @@
 import { notFound } from "next/navigation";
 import { getPageForEdit } from "@/lib/cms";
+import { BlockRenderer } from "@/components/cms/block-renderer";
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** Prévisualisation privée (middleware staff). */
+/** Prévisualisation privée (middleware staff) — brouillon inclus. */
 export default async function PreviewPage({ params }: Props) {
   const { slug } = await params;
   const page = await getPageForEdit(decodeURIComponent(slug));
   if (!page) notFound();
 
+  const blocks = page.blocks.map((b) => ({
+    id: b.id,
+    type: b.type,
+    sortOrder: b.sortOrder,
+    visible: b.visible,
+    content: b.content as Record<string, unknown>,
+  }));
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-        Prévisualisation privée — statut {page.status} — non indexable
+    <div>
+      <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-950">
+        Prévisualisation privée — statut {page.status} — non visible des visiteurs
       </p>
-      <h1 className="font-display text-3xl font-semibold text-fhj-navy">{page.title}</h1>
-      <div className="mt-8 space-y-8">
-        {page.blocks.map((b) => (
-          <section key={b.id} className="rounded-xl border border-fhj-navy/10 bg-white p-5">
-            <p className="text-xs font-mono text-fhj-muted">
-              {b.type} {b.visible ? "" : "(masqué)"}
-            </p>
-            <pre className="mt-3 overflow-x-auto whitespace-pre-wrap text-sm text-fhj-ink/80">
-              {JSON.stringify(b.content, null, 2)}
-            </pre>
-          </section>
-        ))}
-      </div>
+      <BlockRenderer blocks={blocks} />
     </div>
   );
 }
